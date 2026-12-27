@@ -1,7 +1,11 @@
 import type { CartView, OrderView, PreviewOrderOutput, UserProfile } from "@twiggy/shared";
 
+const envApiUrl = process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "");
 export const API_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") || "http://localhost:4000";
+  envApiUrl ||
+  (typeof window !== "undefined" && window.location.port !== "3000"
+    ? ""
+    : "http://localhost:4000");
 
 export interface AuthResponse {
   token: string;

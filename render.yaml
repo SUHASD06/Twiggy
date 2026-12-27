@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: twiggy
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node apps/server/dist/index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.22.0
+      - key: NODE_ENV
+        value: production
+      - key: PGLITE_DIR
+        value: /tmp/twiggy/pglite

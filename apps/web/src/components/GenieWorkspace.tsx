@@ -445,11 +445,13 @@ export function GenieWorkspace({
   }
 
   function handleCopyMcpConfig() {
+    const baseUrl =
+      API_URL || (typeof window !== "undefined" ? window.location.origin : "http://localhost:4000");
     const snippet = JSON.stringify(
       {
         mcpServers: {
           "twiggy-genie": {
-            url: `${API_URL}/mcp`,
+            url: `${baseUrl}/mcp`,
             headers: {
               Authorization: `Bearer ${token}`,
             },

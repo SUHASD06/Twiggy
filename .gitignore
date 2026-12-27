@@ -6,6 +6,8 @@ out/
 coverage/
 .env
 .env.local
+.antideploy.json
+.mcp.json
 data/pglite/
 *.log
 .DS_Store

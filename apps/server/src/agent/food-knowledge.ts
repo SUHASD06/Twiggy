@@ -74,7 +74,13 @@ export function getImageFoodCategories(): string[] {
 }
 
 export function imagePublicUrl(imagePath: string): string {
-  return `http://localhost:${env.PORT}${imagePath}`;
+  const base = (
+    process.env.APP_URL ||
+    process.env.PUBLIC_URL ||
+    process.env.RENDER_EXTERNAL_URL ||
+    `http://localhost:${env.PORT}`
+  ).replace(/\/$/, "");
+  return `${base}${imagePath}`;
 }
 
 export function tokenizeFood(text: string): string[] {

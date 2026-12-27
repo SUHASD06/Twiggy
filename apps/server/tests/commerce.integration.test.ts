@@ -33,6 +33,40 @@ describe("Twiggy Genie commerce & safety integration", () => {
     await closeDatabase();
   });
 
+  it("keeps health checks unavailable until startup initialization finishes", async () => {
+    let ready = false;
+    const originalRenderUrl = process.env.RENDER_EXTERNAL_URL;
+    const renderUrl = "https://twiggy.onrender.com";
+    process.env.RENDER_EXTERNAL_URL = renderUrl;
+    const server = createExpressApp(() => ready).listen(0, "127.0.0.1");
+    await once(server, "listening");
+    const address = server.address();
+    if (!address || typeof address === "string") {
+      throw new Error("Test server did not bind to a TCP port.");
+    }
+    const url = `http://127.0.0.1:${address.port}/health`;
+
+    try {
+      const startingResponse = await fetch(url, { headers: { Origin: renderUrl } });
+      expect(startingResponse.status).toBe(503);
+      expect(await startingResponse.json()).toMatchObject({ ok: false });
+      expect(startingResponse.headers.get("access-control-allow-origin")).toBe(renderUrl);
+
+      ready = true;
+      const readyResponse = await fetch(url);
+      expect(readyResponse.status).toBe(200);
+      expect(await readyResponse.json()).toMatchObject({ ok: true });
+    } finally {
+      server.close();
+      await once(server, "close");
+      if (originalRenderUrl === undefined) {
+        delete process.env.RENDER_EXTERNAL_URL;
+      } else {
+        process.env.RENDER_EXTERNAL_URL = originalRenderUrl;
+      }
+    }
+  });
+
   it("normalizes eval token allergens and rejects unknown allergens", async () => {
     const ok = await createEvalToken({
       diet: "veg",

@@ -14,6 +14,7 @@
     "build:server": "npm run build --workspace=@twiggy/server",
     "build:web": "npm run build --workspace=@twiggy/web",
     "build": "npm run build:shared && npm run build:server && npm run build:web",
+    "start": "node apps/server/dist/index.js",
     "dev:server": "npm run dev --workspace=@twiggy/server",
     "dev:web": "npm run dev --workspace=@twiggy/web",
     "seed": "npm run seed --workspace=@twiggy/server",

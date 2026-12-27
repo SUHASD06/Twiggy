@@ -96,6 +96,12 @@ See [`.env.example`](.env.example):
 - `ENFORCE_OPEN_HOURS` — Defaults to `false` so automated tests run at any hour pass consistently; `is_open` is **always** enforced. Set `true` to enforce `open_hours` in `Asia/Kolkata` (handles overnight windows like `18:00-02:00`).
 - `GEMINI_API_KEY` / `GROQ_API_KEY` / `OPENAI_API_KEY` — Plug in any tool-calling LLM (`AI_PROVIDER=auto|gemini|groq|openai|local`).
 
+## Deploying to Render
+
+The repository includes a [`render.yaml`](render.yaml) Blueprint for a single Node web service. Create a Blueprint from this repository and Render will build from the repository root, build all workspaces, start the Express server, and wait for `/health` to report readiness.
+
+The free service uses embedded PGlite by default. Render's filesystem is ephemeral, so database changes can be lost when the service restarts or spins down. For persistent data, set `DATABASE_URL` to a managed PostgreSQL connection string in the Render dashboard.
+
 ## Connecting MCP Clients
 
 The server exposes Streamable HTTP MCP at `POST /mcp`, authenticated with `Authorization: Bearer <token>`.
