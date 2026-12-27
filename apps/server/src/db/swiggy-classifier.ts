@@ -3,8 +3,7 @@ import type { Allergen, VegType } from "@twiggy/shared";
 /**
  * Streaming-friendly RFC-4180 CSV parser that handles quoted fields containing newlines and escaped quotes.
  */
-export function parseCsvRecords(content: string): string[][] {
-  const records: string[][] = [];
+export function* iterateCsvRecords(content: string): Generator<string[], void, unknown> {
   let row: string[] = [];
   let field = "";
   let inQuotes = false;
@@ -33,7 +32,7 @@ export function parseCsvRecords(content: string): string[][] {
       } else if (ch === "\n") {
         row.push(field);
         if (row.length > 1 || (row.length === 1 && row[0].trim() !== "")) {
-          records.push(row);
+          yield row;
         }
         row = [];
         field = "";
@@ -45,10 +44,13 @@ export function parseCsvRecords(content: string): string[][] {
   if (field.length > 0 || row.length > 0) {
     row.push(field);
     if (row.length > 1 || (row.length === 1 && row[0].trim() !== "")) {
-      records.push(row);
+      yield row;
     }
   }
-  return records;
+}
+
+export function parseCsvRecords(content: string): string[][] {
+  return [...iterateCsvRecords(content)];
 }
 
 const NONVEG_RE =

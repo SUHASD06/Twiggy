@@ -11,5 +11,7 @@ services:
         value: 22.22.0
       - key: NODE_ENV
         value: production
+      - key: AUTO_IMPORT_CATALOG
+        value: "false"
       - key: PGLITE_DIR
         value: /tmp/twiggy/pglite

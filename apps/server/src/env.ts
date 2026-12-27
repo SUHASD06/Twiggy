@@ -51,6 +51,7 @@ export const env = {
   DATABASE_URL: (process.env.DATABASE_URL ?? "").trim(),
   PGLITE_DIR: (process.env.PGLITE_DIR ?? defaultPgliteDir()).trim(),
   ENFORCE_OPEN_HOURS: process.env.ENFORCE_OPEN_HOURS === "true",
+  AUTO_IMPORT_CATALOG: process.env.AUTO_IMPORT_CATALOG === "true",
   SIMULATOR_ENABLED: process.env.SIMULATOR_ENABLED !== "false",
   SIMULATOR_TICK_MS: Number(process.env.SIMULATOR_TICK_MS ?? "5000"),
   SIMULATOR_STEP_MS: Number(process.env.SIMULATOR_STEP_MS ?? "15000"),

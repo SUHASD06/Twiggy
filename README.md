@@ -100,6 +100,8 @@ See [`.env.example`](.env.example):
 
 The repository includes a [`render.yaml`](render.yaml) Blueprint for a single Node web service. Create a Blueprint from this repository and Render will build from the repository root, build all workspaces, start the Express server, and wait for `/health` to report readiness.
 
+Render's free instance parses CSV rows one at a time and omits the two largest recipe datasets to stay within its 512 MB memory limit. Startup catalog imports are disabled by default because parsing the full menu datasets also exceeds that limit. The seeded catalog and compact food lookup data remain available. Set `AUTO_IMPORT_CATALOG=true` only on an instance with enough memory for the imports.
+
 The free service uses embedded PGlite by default. Render's filesystem is ephemeral, so database changes can be lost when the service restarts or spins down. For persistent data, set `DATABASE_URL` to a managed PostgreSQL connection string in the Render dashboard.
 
 ## Connecting MCP Clients

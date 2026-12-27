@@ -95,14 +95,21 @@ async function main() {
     await initDatabase();
     await runMigrations();
     const seedInfo = await seedDatabase();
-    const swiggyInfo = await trainAndImportSwiggy().catch((err) => {
-      console.warn("[swiggy] auto-import skipped:", err instanceof Error ? err.message : err);
-      return { skipped: true, restaurantsImported: 0, dishesImported: 0, vocabTerms: 0 };
-    });
-    const externalInfo = await trainExternalDatasets().catch((err) => {
-      console.warn("[train] external catalog skipped:", err instanceof Error ? err.message : err);
-      return { skipped: true, rowsScanned: 0, restaurantsImported: 0, dishesImported: 0, vocabTerms: 0 };
-    });
+    if (!env.AUTO_IMPORT_CATALOG) {
+      console.log("[catalog] automatic dataset imports are disabled.");
+    }
+    const swiggyInfo = env.AUTO_IMPORT_CATALOG
+      ? await trainAndImportSwiggy().catch((err) => {
+          console.warn("[swiggy] auto-import skipped:", err instanceof Error ? err.message : err);
+          return { skipped: true, restaurantsImported: 0, dishesImported: 0, vocabTerms: 0 };
+        })
+      : { skipped: true, restaurantsImported: 0, dishesImported: 0, vocabTerms: 0 };
+    const externalInfo = env.AUTO_IMPORT_CATALOG
+      ? await trainExternalDatasets().catch((err) => {
+          console.warn("[train] external catalog skipped:", err instanceof Error ? err.message : err);
+          return { skipped: true, rowsScanned: 0, restaurantsImported: 0, dishesImported: 0, vocabTerms: 0 };
+        })
+      : { skipped: true, rowsScanned: 0, restaurantsImported: 0, dishesImported: 0, vocabTerms: 0 };
     if (!externalInfo.skipped) {
       console.log(
         `[train] learned from data.json, swiggy.csv, and Zomato files: +${externalInfo.restaurantsImported} restaurants, +${externalInfo.dishesImported} dishes, ${externalInfo.vocabTerms} terms.`,

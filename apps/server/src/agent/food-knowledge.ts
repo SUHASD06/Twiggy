@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { env, REPO_ROOT } from "../env.js";
-import { parseCsvRecords } from "../db/swiggy-classifier.js";
+import { iterateCsvRecords } from "../db/swiggy-classifier.js";
 
 const STOP = new Set([
   "with", "and", "the", "for", "style", "recipe", "special", "combo", "large", "small",
@@ -233,51 +233,53 @@ function pushFood(
 export function ensureFoodKnowledge(): IndexedFood[] {
   if (cache) return cache;
   const bucket = new Map<string, IndexedFood>();
+  const includeLargeDatasets = process.env.RENDER !== "true";
   const add = (title: string, ingredients: string[], remoteImageUrl?: string | null) => {
     pushFood(bucket, title, ingredients, null, remoteImageUrl);
   };
+  const csvRows = (file: string) => iterateCsvRecords(fs.readFileSync(file, "utf8"));
 
   const ndtv = path.join(REPO_ROOT, "data", "INDIAN FOOD RECIPE.csv");
   if (fs.existsSync(ndtv)) {
-    const rows = parseCsvRecords(fs.readFileSync(ndtv, "utf8"));
-    const header = rows[0]?.map((h) => h.trim().toLowerCase()) ?? [];
+    const rows = csvRows(ndtv);
+    const header = rows.next().value?.map((h) => h.trim().toLowerCase()) ?? [];
     const iTitle = header.indexOf("recipe title");
     const iIng = header.indexOf("ingredients");
-    for (const row of rows.slice(1)) {
+    for (const row of rows) {
       add(row[iTitle] ?? "", splitIngredientBlob(row[iIng] ?? ""));
     }
   }
 
   const nutrition = path.join(REPO_ROOT, "data", "Indian_Food_Ingredients_Nutrition_CookingMethods.csv");
   if (fs.existsSync(nutrition)) {
-    const rows = parseCsvRecords(fs.readFileSync(nutrition, "utf8"));
-    const header = rows[0]?.map((h) => h.trim().toLowerCase()) ?? [];
+    const rows = csvRows(nutrition);
+    const header = rows.next().value?.map((h) => h.trim().toLowerCase()) ?? [];
     const iName = header.findIndex((h) => h === "final_food_name");
     const iIng = header.findIndex((h) => h.includes("cleaned-ingredients") || h.includes("translatedingredients"));
-    for (const row of rows.slice(1)) {
+    for (const row of rows) {
       add(row[iName] ?? "", splitIngredientBlob(row[iIng] ?? ""));
     }
   }
 
   const archana = path.join(REPO_ROOT, "data", "food_recipes.csv");
-  if (fs.existsSync(archana)) {
-    const rows = parseCsvRecords(fs.readFileSync(archana, "utf8"));
-    const header = rows[0]?.map((h) => h.trim().toLowerCase()) ?? [];
+  if (includeLargeDatasets && fs.existsSync(archana)) {
+    const rows = csvRows(archana);
+    const header = rows.next().value?.map((h) => h.trim().toLowerCase()) ?? [];
     const iTitle = header.indexOf("recipe_title");
     const iIng = header.indexOf("ingredients");
-    for (const row of rows.slice(1)) {
+    for (const row of rows) {
       add(row[iTitle] ?? "", splitIngredientBlob(row[iIng] ?? ""));
     }
   }
 
   const ifood = path.join(REPO_ROOT, "data", "Ifood_new.csv");
   if (fs.existsSync(ifood)) {
-    const rows = parseCsvRecords(fs.readFileSync(ifood, "utf8"));
-    const header = rows[0]?.map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase()) ?? [];
+    const rows = csvRows(ifood);
+    const header = rows.next().value?.map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase()) ?? [];
     const iName = header.indexOf("name");
     const iIng = header.indexOf("ingredients");
     const iImg = header.indexOf("img_url");
-    for (const row of rows.slice(1)) {
+    for (const row of rows) {
       const imgUrl = (row[iImg] ?? "").trim();
       add(row[iName] ?? "", splitIngredientBlob(row[iIng] ?? ""), imgUrl.startsWith("http") ? imgUrl : null);
     }
@@ -285,22 +287,22 @@ export function ensureFoodKnowledge(): IndexedFood[] {
 
   const indianFood = path.join(REPO_ROOT, "data", "indian_food.csv");
   if (fs.existsSync(indianFood)) {
-    const rows = parseCsvRecords(fs.readFileSync(indianFood, "utf8"));
-    const header = rows[0]?.map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase()) ?? [];
+    const rows = csvRows(indianFood);
+    const header = rows.next().value?.map((h) => h.replace(/^\uFEFF/, "").trim().toLowerCase()) ?? [];
     const iName = header.indexOf("name");
     const iIng = header.indexOf("ingredients");
-    for (const row of rows.slice(1)) {
+    for (const row of rows) {
       add(row[iName] ?? "", splitIngredientBlob(row[iIng] ?? ""));
     }
   }
 
   const cuisineDataset = path.join(REPO_ROOT, "data", "Indain_Food_Cuisine_Dataset.csv");
-  if (fs.existsSync(cuisineDataset)) {
-    const rows = parseCsvRecords(fs.readFileSync(cuisineDataset, "utf8"));
-    const header = rows[0]?.map((h) => h.trim().toLowerCase()) ?? [];
+  if (includeLargeDatasets && fs.existsSync(cuisineDataset)) {
+    const rows = csvRows(cuisineDataset);
+    const header = rows.next().value?.map((h) => h.trim().toLowerCase()) ?? [];
     const iName = header.indexOf("name_of_dish");
     const iIng = header.indexOf("ingredients_of_dish");
-    for (const row of rows.slice(1)) {
+    for (const row of rows) {
       add(row[iName] ?? "", splitIngredientBlob(row[iIng] ?? ""));
     }
   }

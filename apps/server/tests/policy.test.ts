@@ -28,6 +28,7 @@ import {
   classifyJainFriendly,
   classifySpiceLevel,
   classifyVegType,
+  iterateCsvRecords,
   normalizeSwiggyCuisine,
   parseCsvRecords,
 } from "../src/db/swiggy-classifier.js";
@@ -287,6 +288,7 @@ describe("Swiggy CSV classifier & parser", () => {
     expect(rows[1][2]).toBe("Cafe, Inc.");
     expect(rows[1][5]).toBe("Cheese\nBurger");
     expect(rows[1][6]).toBe("199");
+    expect([...iterateCsvRecords(csv)]).toEqual(rows);
   });
 
   it("classifies veg_type, allergens, spice, jain, and cuisine from Swiggy dish names", () => {
