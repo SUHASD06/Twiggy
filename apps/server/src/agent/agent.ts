@@ -1586,7 +1586,7 @@ async function runLocalPlanner(params: {
       }
     }
 
-    const collectCandidates = (): SuggestionCandidate[] => {
+    const collectCandidates = (includePreviouslySuggested = false): SuggestionCandidate[] => {
       const queues: SuggestionCandidate[][] = [];
       for (const r of searchData?.results ?? []) {
         const queue: SuggestionCandidate[] = [];
@@ -1594,7 +1594,10 @@ async function runLocalPlanner(params: {
         for (const d of r.safe_dishes) {
           if (inCartIds.has(d.id) || removedIds.has(d.id)) continue;
           const stem = dishNameStem(d.name);
-          if (previouslySuggestedIds.has(d.id) || previouslySuggestedStems.has(stem)) continue;
+          if (
+            !includePreviouslySuggested &&
+            (previouslySuggestedIds.has(d.id) || previouslySuggestedStems.has(stem))
+          ) continue;
           if (nameMatchesDisliked(d.name, ctx.dislikedTerms)) continue;
           if (violatesAvoidance(d.name, avoidedIngredients)) continue;
           if (excludedStems.has(stem) || stemsHere.has(stem)) continue;
@@ -1639,7 +1642,11 @@ async function runLocalPlanner(params: {
       return picked;
     };
 
-    const candidates = collectCandidates();
+    let candidates = collectCandidates();
+    const repeatingSuggestions = candidates.length === 0;
+    if (repeatingSuggestions) {
+      candidates = collectCandidates(true);
+    }
 
     if (candidates.length === 0) {
       return {
@@ -1674,7 +1681,9 @@ async function runLocalPlanner(params: {
       removedNames.length > 0
         ? `Removed **${removedNames.join("**, **")}** from your cart.\n`
         : "";
-    const heading = `Here are ${candidates.length} options${filterLabel ? ` (${filterLabel})` : ""}:`;
+    const heading = repeatingSuggestions
+      ? `Here are some matching options again${filterLabel ? ` (${filterLabel})` : ""}:`
+      : `Here are ${candidates.length} options${filterLabel ? ` (${filterLabel})` : ""}:`;
 
     return {
       reply: `${removedNote}${heading}\n${listText}\nReply **option 1** (or 2, 3...) to add one. Nothing is added until you pick.`,

@@ -612,6 +612,15 @@ describe("Twiggy Genie commerce & safety integration", () => {
     expect(vegTurn.reply).toMatch(/\(veg,/i);
     expect(vegTurn.reply).not.toMatch(/\(nonveg,/i);
 
+    const previouslySuggestedNonveg = await getDb()
+      .select({ dishId: schema.dishes.id })
+      .from(schema.dishes)
+      .where(eq(schema.dishes.vegType, "nonveg"));
+    await getDb()
+      .insert(schema.agentSuggestions)
+      .values(previouslySuggestedNonveg.map(({ dishId }) => ({ userId: flexUser.id, dishId })))
+      .onConflictDoNothing();
+
     // 3. Switching mood to "non-veg today" lists numbered nonveg suggestions on the same account!
     const nvTurn = await runGenieAgent({
       user: flexUser,
@@ -623,6 +632,7 @@ describe("Twiggy Genie commerce & safety integration", () => {
     });
     expect(nvTurn.cart.items.length).toBe(0);
     expect(nvTurn.reply).toMatch(/1\.\s+\*\*/);
+    expect(nvTurn.reply).toContain("matching options again");
     expect(nvTurn.reply).toMatch(/\(nonveg,/i);
     expect(nvTurn.reply).not.toMatch(/\(veg,/i);
   });
